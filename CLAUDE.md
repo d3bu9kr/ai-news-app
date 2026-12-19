@@ -8,7 +8,7 @@ An AI news collector: it fetches overseas AI news over RSS, has Claude translate
 
 [PRD.md](PRD.md) is the source of truth for features, DB schema, API routes, directory layout, environment variables and the implementation phases. Read the relevant section before implementing a phase.
 
-Implemented so far: Clerk authentication, the header, and a placeholder dashboard. Everything under "Planned architecture" does not exist until its phase is implemented. Update this file as phases land.
+Implemented so far: Phase 1 (Clerk authentication, the header, a placeholder dashboard) and Phase 2 (Neon connection, Drizzle schema, seed data). No page or API route reads the database yet. Everything under "Planned architecture" does not exist until its phase is implemented. Update this file as phases land.
 
 ## Commands
 
@@ -18,6 +18,10 @@ npm run build    # production build (Turbopack)
 npm run start    # serve the production build
 npm run lint     # ESLint for the whole project
 npx eslint app/page.js   # lint a single file
+
+npx drizzle-kit generate --name <change>   # create a migration from lib/db/schema.js
+npx drizzle-kit migrate                    # apply pending migrations to DATABASE_URL
+node scripts/seedSample.js                 # insert default categories and sample articles
 ```
 
 No test framework is configured.
@@ -38,6 +42,14 @@ Node is managed with nvm (v24.22.0). If `node` is not found in a non-interactive
 - `middleware.js` makes only `/` and `/sign-in` public. Signed-out page requests redirect to `/`, signed-out `/api/*` requests get a 401 JSON response, and signed-in users on `/` go to `/dashboard`. Pages and API routes should also check `auth()` themselves.
 - Signed-in pages live in the `(main)` route group, which adds the header.
 
+## Database
+
+- `lib/db/schema.js` defines `categories` and `articles`; `lib/db/index.js` exports `db` (Neon HTTP driver, server only).
+- `DATABASE_URL` points at the `production` branch of the Neon project `ai-news`, its only branch, so migrations and seeds run locally change that database directly.
+- Change the schema through `generate` + `migrate` and commit `drizzle/`. Do not use `drizzle-kit push`: it bypasses the migration history.
+- `lib/db/index.js` checks `DATABASE_URL` at import time, so scripts must load `.env.local` first and then import it dynamically, as `scripts/seedSample.js` does.
+- The seed script skips existing rows. Its articles are fictional and have a `guid` starting with `sample-`; delete them with `DELETE FROM articles WHERE guid LIKE 'sample-%'` before collecting real news.
+
 ## Planned architecture
 
 The main pipeline is `POST /api/news/fetch`, which spans several modules:
@@ -49,7 +61,7 @@ The main pipeline is `POST /api/news/fetch`, which spans several modules:
 
 Other cross-cutting points:
 
-- Categories are user-editable data, so never hardcode the list in prompts or UI; the seven defaults are only seed data. Deleting a category keeps its articles as uncategorized, so `articles.category_id` must be nullable.
+- Categories are user-editable data, so never hardcode the list in prompts or UI; the seven defaults are only seed data. Deleting a category keeps its articles as uncategorized, so `articles.category_id` is nullable with `ON DELETE SET NULL`.
 - Saving to Notion goes through an MCP server (`lib/notion/mcp.js` using `@modelcontextprotocol/sdk`), not the Notion REST API. `articles.notion_page_id` records that an article has been saved and drives the card's disabled/checked state.
 
 ## Version constraints and gotchas
