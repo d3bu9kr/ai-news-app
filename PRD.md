@@ -34,15 +34,15 @@
 - 헤더에 로그인한 사용자 정보 및 로그아웃 버튼 표시
 
 ### 3.2 뉴스 수집
-- '뉴스 가져오기' 버튼 클릭 시 3개 RSS 피드 병렬 수집
-- 이미 수집된 뉴스는 중복 저장하지 않음 (guid 기준)
+- '뉴스 가져오기' 버튼 클릭 시 2개 RSS 피드에서 최근 24시간의 기사를 병렬 수집
+- 이미 수집된 뉴스는 중복 저장하지 않음 (기사 URL 기준)
 - 수집 중 로딩 상태 표시, 완료 후 결과 건수 알림
 
 **수집 대상 RSS 피드:**
 | 사이트 | RSS URL |
 |--------|---------|
 | TechCrunch AI | `https://techcrunch.com/category/artificial-intelligence/feed/` |
-| The Verge Tech | `https://www.theverge.com/rss/tech/index.xml` |
+| The Verge AI | `https://www.theverge.com/rss/ai-artificial-intelligence/index.xml` |
 
 ### 3.3 Claude AI 처리
 - 수집된 각 기사를 Claude API로 처리
@@ -114,12 +114,12 @@
 | 컬럼 | 타입 | 설명 |
 |------|------|------|
 | id | serial PK | 자동 증가 ID |
-| guid | varchar(500) | RSS 고유 식별자 (중복 방지) |
+| guid | varchar(500) | RSS 고유 식별자 (unique) |
 | original_title | varchar(500) | 원문 제목 (영어) |
 | original_summary | text | 원문 요약/본문 (영어) |
 | translated_title | varchar(500) | 번역된 제목 (한국어) |
 | translated_summary | text | 번역된 요약 (한국어) |
-| source_url | varchar(1000) | 원문 링크 |
+| source_url | varchar(1000) | 원문 링크 (unique, 중복 방지 기준) |
 | source_name | varchar(100) | 출처 사이트명 |
 | image_url | varchar(1000) | 썸네일 이미지 URL |
 | category_id | integer FK | categories 테이블 참조 |
@@ -229,7 +229,7 @@ NOTION_DATABASE_ID=
 
 ## 10. 비기능 요구사항
 
-- **중복 수집 방지**: RSS guid 기준으로 이미 저장된 기사는 건너뜀
+- **중복 수집 방지**: 기사 URL 기준으로 이미 저장된 기사는 건너뜀
 - **Claude API 비용 관리**: 동일 기사를 중복 처리하지 않음
-- **에러 내성**: RSS 피드 1~2개 실패 시 나머지 피드는 정상 처리
+- **에러 내성**: RSS 피드 하나가 실패해도 나머지 피드는 정상 처리
 - **반응형**: 데스크탑/태블릿/모바일 레이아웃 지원
