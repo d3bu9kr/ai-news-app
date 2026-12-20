@@ -5,6 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 @AGENTS.md
 @ui.md
 
+기능, DB 스키마, API, 구현 단계의 기준 문서는 [PRD.md](PRD.md)다. 각 단계를 구현하기 전에 해당 부분을 읽는다.
+
+## 구현 현황
+
+- **완료**: Clerk 인증, Neon DB와 Drizzle 스키마, `/dashboard`의 카드 목록·카테고리 필터(`?category=<slug>`)·더 보기(`?page=`). 조회 함수는 `lib/db/queries.js`에 있다.
+- **미구현**: `app/api/`, `lib/rss/`, `lib/claude/`, `lib/notion/`, `lib/auth.js`. 아래에서 이들을 설명하는 부분은 앞으로 만들 설계다. `뉴스 가져오기`, `카테고리 추가`, Notion `저장` 버튼도 API가 없어 아직 화면에 없다.
+- 단계를 마칠 때마다 이 항목을 갱신한다.
+
 ## 커스텀 슬래시 명령어
 
 ### `/news-workflow [브랜치명]`
@@ -32,7 +40,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 npm run dev      # 개발 서버 시작
 npm run build    # 프로덕션 빌드
 npm run lint     # ESLint 실행
+npx eslint app/page.js        # 파일 하나만 검사
+node scripts/seedSample.js    # 기본 카테고리 7개와 예제 기사 5건 저장
 ```
+
+- 테스트 프레임워크는 없다.
+- Node는 nvm(v24.22.0)으로 관리한다. `node`를 찾지 못하면 `$HOME/.nvm/versions/node/v24.22.0/bin`을 `PATH` 앞에 추가한다.
+
+## 코드 컨벤션
+
+- JavaScript만 사용 (TypeScript 사용 안 함)
+- 카멜 케이스, 2칸 들여쓰기, 한글 주석
+- Tailwind CSS, 라이트 모드만 지원
+- `src/` 디렉토리 없음, `@/*`는 프로젝트 루트
 
 ### DB 마이그레이션 (Drizzle)
 
@@ -44,7 +64,7 @@ npx drizzle-kit studio     # DB 브라우저 실행
 
 ## 아키텍처
 
-**Next.js 16 App Router** 기반 AI 뉴스 수집 웹앱. 해외 AI 뉴스를 RSS로 수집하고 Claude API로 한국어 번역/요약 후 카드 형태로 표시.
+**Next.js 15 App Router** 기반 AI 뉴스 수집 웹앱. 해외 AI 뉴스를 RSS로 수집하고 Claude API로 한국어 번역/요약 후 카드 형태로 표시.
 
 ### 라우트 그룹 구조
 
@@ -78,9 +98,8 @@ npx drizzle-kit studio     # DB 브라우저 실행
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
 NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL=/dashboard
-NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL=/dashboard
+NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/dashboard
+NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/dashboard
 DATABASE_URL=
 ANTHROPIC_API_KEY=
 NOTION_MCP_SERVER_URL=
@@ -93,3 +112,35 @@ ADMIN_USER_IDS=       # 쓰기 API를 허용할 Clerk userId (쉼표로 여러 �
 읽기 API(`GET /api/news`, `/api/news/count`, `/api/categories`)는 로그인만 요구.
 쓰기 API(`POST /api/news/fetch`·`/process`, `DELETE /api/news/[id]`, `POST`·`PUT`·`DELETE /api/categories`, `POST /api/notion`)는
 `lib/auth.js`의 `requireAdmin()`으로 `ADMIN_USER_IDS`에 포함된 userId만 허용.
+
+## 주의사항
+
+### 인증 (Clerk)
+
+- 로그인과 회원가입은 `/`에서 자동으로 열리는 모달 하나(`components/auth/LoginModal.js`)로 처리한다. 사용자 결정에 따라 PRD의 별도 로그인/회원가입 페이지를 대신한다.
+- `app/(auth)/sign-in/[[...sign-in]]`은 지우지 않는다. Google 인증 후 Clerk가 `/sign-in#/sso-callback`으로 돌아오며, 이 페이지의 `<SignIn>`이 있어야 로그인과 첫 가입이 끝난다. 없으면 신규 Google 사용자에게 "Account not found"가 표시된다.
+- `middleware.js`는 `/`와 `/sign-in`만 공개한다. 비로그인 상태의 페이지 요청은 `/`로 보내고 `/api/*` 요청에는 401 JSON을 응답한다. 로그인한 사용자가 `/`에 오면 `/dashboard`로 보낸다. 페이지와 API에서도 `auth()`를 직접 확인한다.
+- PRD의 `NEXT_PUBLIC_CLERK_AFTER_SIGN_IN_URL`, `NEXT_PUBLIC_CLERK_AFTER_SIGN_UP_URL`은 설치된 Clerk 버전이 읽지 않는다. 위의 `FALLBACK_REDIRECT_URL` 변수를 쓴다. `NEXT_PUBLIC_CLERK_SIGN_UP_URL`은 설정하지 않는다 (회원가입이 `/sign-in`에 합쳐져 있다).
+- Clerk 7에는 `SignedIn`, `SignedOut`, `Protect`가 없다. `Show` 또는 `auth()`를 쓴다.
+- `@clerk/nextjs`는 일반 Node에서 직접 import할 수 없다. `next build`나 `next dev`로 확인한다.
+
+### 데이터베이스
+
+- `DATABASE_URL`은 Neon 프로젝트 `ai-news`의 유일한 브랜치인 `production`을 가리킨다. 로컬에서 실행한 마이그레이션, 시드, 삭제가 운영 DB에 바로 반영된다.
+- 스키마는 `npx drizzle-kit generate --name <변경명>`과 `migrate`로 바꾸고 `drizzle/`도 커밋한다. `drizzle-kit push`는 마이그레이션 기록을 남기지 않으므로 쓰지 않는다.
+- `lib/db/index.js`는 서버 전용이며 import 시점에 `DATABASE_URL`을 확인한다. 스크립트는 `scripts/seedSample.js`처럼 `.env.local`을 먼저 읽고 동적으로 import한다. `drizzle.config.js`도 `dotenv`로 직접 읽는다.
+- 예제 기사는 가상의 내용이며 `guid`가 `sample-`로 시작한다. 실제 뉴스를 수집하기 전에 `DELETE FROM articles WHERE guid LIKE 'sample-%'`로 지운다.
+
+### 뉴스 수집과 카테고리
+
+- RSS 피드 하나가 실패해도 나머지는 계속 처리한다.
+- DB에 이미 있는 `guid`는 Claude를 호출하기 **전에** 제외한다. 저장할 때 unique 제약으로만 막으면 API 비용이 중복으로 든다.
+- Claude 처리는 3~5개씩 병렬로 한다. 카테고리는 DB에 있는 것 중에서 고르고, 맞는 것이 없으면 `기타`로 분류한다.
+- 카테고리는 사용자가 바꾸는 데이터이므로 프롬프트나 UI에 목록을 고정하지 않는다. 카테고리를 삭제하면 기사는 미분류로 남는다 (`category_id`는 nullable, `ON DELETE SET NULL`).
+- PRD 본문에는 RSS 피드가 3개라고 되어 있지만 표에는 2개(TechCrunch AI, The Verge Tech)뿐이다. 세 번째를 추가하기 전에 사용자에게 확인한다.
+- Notion 저장은 REST API가 아니라 MCP 서버(`@modelcontextprotocol/sdk`)를 거친다. `articles.notion_page_id`에 값이 있으면 저장된 기사다.
+
+### 버전
+
+- PRD에 따라 Next.js 15를 유지한다. `npm audit fix --force`는 Next.js를 16으로 올리고 `drizzle-kit`을 낮추므로 실행하지 않는다. 알려진 audit 경고는 Next.js에 포함된 `postcss`와 `drizzle-kit`의 `esbuild`에서 나온다.
+- `@clerk/nextjs` 7에는 React `~19.1.4`(19.1 안에서 그 이상)가 필요하다. 19.1.0으로 되돌리지 않는다.
