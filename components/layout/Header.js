@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { SignOutButton, UserButton } from "@clerk/nextjs";
 
+// 사이드바가 숨겨지는 모바일에서만 보인다
 export default function Header() {
   return (
-    <header className="border-b border-gray-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+    <header className="border-b border-gray-200 bg-white md:hidden">
+      <div className="flex h-16 items-center justify-between px-6">
         <Link href="/dashboard" className="text-lg font-bold">
-          AI 뉴스
+          AI 뉴스 수집기
         </Link>
         <div className="flex items-center gap-4">
           <UserButton showName />

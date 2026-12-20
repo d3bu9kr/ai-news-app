@@ -1,7 +1,7 @@
 import { SignIn } from "@clerk/nextjs";
 
 export const metadata = {
-  title: "로그인 | AI 뉴스",
+  title: "로그인 | AI 뉴스 수집기",
 };
 
 // 평소 로그인은 첫 화면의 모달에서 처리한다.
