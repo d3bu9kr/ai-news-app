@@ -245,6 +245,8 @@ w-full px-3 py-2 text-sm rounded-lg border border-gray-200
 focus:outline-none focus:ring-2 focus:ring-blue-500
 ```
 
+**입력 항목:** 이름, 슬러그, 색상 순서로 배치합니다. 색상은 기존 카테고리와 구분되는 값을 자동으로 정해 작은 네모(`size-5 rounded border border-gray-200`)와 색상 코드(`font-mono text-sm text-gray-600`)로 보여 주며 수정할 수 없습니다.
+
 모달 내 버튼:
 - 취소: `px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50`
 - 저장: `px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700`

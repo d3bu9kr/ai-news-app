@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AddCategoryButton from "@/components/category/AddCategoryButton";
 
 const tabClass =
   "rounded-full px-4 py-1.5 text-sm font-medium transition-colors";
@@ -35,6 +36,7 @@ export default function CategoryFilter({ categories, selectedId }) {
           </Link>
         );
       })}
+      <AddCategoryButton usedColors={categories.map(({ color }) => color)} />
     </nav>
   );
 }

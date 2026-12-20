@@ -5,13 +5,17 @@ import { useRouter } from "next/navigation";
 
 const defaultError = "뉴스를 가져오지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
-function getResultMessage({ saved, failedSources }) {
-  const result =
+function getResultMessage({ saved, failed, failedSources }) {
+  const messages = [
     saved > 0
       ? `새 뉴스 ${saved}건을 저장했습니다.`
-      : "새로운 뉴스가 없습니다.";
-  if (failedSources.length === 0) return result;
-  return `${result} 가져오지 못한 사이트: ${failedSources.join(", ")}`;
+      : "새로운 뉴스가 없습니다.",
+  ];
+  if (failed > 0) messages.push(`번역하지 못한 뉴스: ${failed}건`);
+  if (failedSources.length > 0) {
+    messages.push(`가져오지 못한 사이트: ${failedSources.join(", ")}`);
+  }
+  return messages.join(" ");
 }
 
 export default function FetchNewsButton() {

@@ -1,22 +1,13 @@
 // 기본 카테고리와 예제 기사를 DB에 저장한다 (실행: node scripts/seedSample.js)
 // 기사 내용과 회사명은 모두 가상이며, guid가 'sample-'로 시작한다
 import { config } from 'dotenv';
+import { defaultCategories } from './defaultCategories.js';
 
 config({ path: '.env.local' });
 
 // db 모듈은 불러오는 시점에 DATABASE_URL을 확인하므로 환경변수 로드 후 import한다
 const { db } = await import('../lib/db/index.js');
 const { articles, categories } = await import('../lib/db/schema.js');
-
-const sampleCategories = [
-  { name: 'LLM/생성AI', slug: 'llm', color: '#3B82F6' },
-  { name: '로보틱스', slug: 'robotics', color: '#F97316' },
-  { name: '이미지/영상AI', slug: 'image-video', color: '#A855F7' },
-  { name: '자율주행', slug: 'autonomous-driving', color: '#10B981' },
-  { name: 'AI 정책/규제', slug: 'policy', color: '#EF4444' },
-  { name: '기업/투자', slug: 'business', color: '#EAB308' },
-  { name: '기타', slug: 'etc', color: '#6B7280' },
-];
 
 const sampleArticles = [
   {
@@ -89,7 +80,7 @@ const sampleArticles = [
 // 이미 있는 데이터는 건너뛰므로 여러 번 실행해도 안전하다
 const insertedCategories = await db
   .insert(categories)
-  .values(sampleCategories)
+  .values(defaultCategories)
   .onConflictDoNothing()
   .returning({ id: categories.id });
 
