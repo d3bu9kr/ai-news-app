@@ -15,6 +15,13 @@
       "when": 1797772029819,
       "tag": "0001_source_url_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797864752350,
+      "tag": "0002_notion_saving_at",
+      "breakpoints": true
     }
   ]
 }

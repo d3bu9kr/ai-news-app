@@ -20,7 +20,7 @@
 3. 대시보드 진입 → 기존 수집된 뉴스 카드 목록 표시
 4. '뉴스 가져오기' 버튼 클릭 → RSS 수집 → Claude 처리 → 카드 갱신
 5. 카테고리 필터 클릭 → 해당 카테고리 뉴스만 표시
-6. 뉴스 카드의 'Notion 저장' 버튼 → Notion DB에 저장
+6. 뉴스 카드의 '뉴스 저장' 버튼 → Notion DB에 저장
 7. (선택) 카테고리 관리 모달에서 카테고리 추가/수정/삭제
 ```
 
@@ -60,7 +60,7 @@
 - 출처 (TechCrunch / The Verge)
 - 발행일
 - 원문 보기 링크
-- Notion 저장 버튼 (저장 완료 시 체크 표시로 변경, 버튼 비활성화)
+- 뉴스 저장 버튼 (저장 완료 시 '저장됨'으로 변경, 버튼 비활성화)
 
 ### 3.5 카테고리 관리
 **기본 카테고리 (7개):**
@@ -78,8 +78,8 @@
 - 카테고리 삭제 시 해당 카테고리의 기사는 미분류 상태로 유지
 
 ### 3.6 Notion 저장
-- 뉴스 카드의 'Notion 저장' 버튼 클릭 시 Notion MCP 서버를 통해 저장
-- 저장 항목: 번역 제목, 원문 제목, 한국어 요약, 카테고리, 출처, 원문 링크, 발행일
+- 뉴스 카드의 '뉴스 저장' 버튼 클릭 시 Notion API로 저장
+- 저장 항목: 제목(번역 제목), 요약(한국어), 출처(원문 링크), 카테고리, 날짜(발행일)
 - 저장 완료 후 카드에 저장 완료 상태 표시
 
 ---
@@ -94,7 +94,7 @@
 | 인증 | Clerk |
 | 데이터베이스 | Neon (PostgreSQL) + Drizzle ORM |
 | AI 처리 | Claude API (@anthropic-ai/sdk) |
-| Notion 저장 | Notion MCP 서버 (@modelcontextprotocol/sdk) |
+| Notion 저장 | Notion API (@notionhq/client) |
 | RSS 파싱 | rss-parser |
 
 ---
@@ -127,6 +127,7 @@
 | published_at | timestamp | 원문 발행일 |
 | fetched_at | timestamp | 수집 시각 |
 | notion_page_id | varchar(200) | Notion 저장 후 페이지 ID |
+| notion_saving_at | timestamp | Notion 저장을 시작한 시각 (동시 저장 방지) |
 | created_at | timestamp | DB 저장일 |
 
 ---
@@ -182,7 +183,7 @@ ai-news-collector/
 │   │   └── schema.js
 │   ├── rss/parser.js
 │   ├── claude/processor.js
-│   └── notion/mcp.js
+│   └── notion/client.js
 ├── middleware.js
 ├── drizzle.config.js
 └── .env.local
@@ -207,8 +208,8 @@ DATABASE_URL=
 # Claude AI
 ANTHROPIC_API_KEY=
 
-# Notion MCP
-NOTION_MCP_SERVER_URL=
+# Notion API
+NOTION_API_KEY=
 NOTION_DATABASE_ID=
 ```
 
@@ -223,7 +224,7 @@ NOTION_DATABASE_ID=
 | Phase 3 | RSS 수집, Claude 처리 파이프라인, `/api/news/fetch` |
 | Phase 4 | 뉴스 조회 API, 대시보드 페이지, 뉴스 카드 UI |
 | Phase 5 | 카테고리 필터 + 관리 CRUD |
-| Phase 6 | Notion MCP 연동, Notion 저장 버튼 |
+| Phase 6 | Notion API 연동, 뉴스 저장 버튼 |
 | Phase 7 | 에러 핸들링, 로딩 UX, 반응형 점검 |
 
 ---

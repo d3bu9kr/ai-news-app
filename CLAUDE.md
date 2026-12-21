@@ -9,8 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 구현 현황
 
-- **완료**: Clerk 인증, Neon DB와 Drizzle 스키마, `/dashboard`의 카드 목록·카테고리 필터(`?category=<slug>`)·페이지 나누기(`?page=`, 9개씩). 조회·저장 함수는 `lib/db/queries.js`에 있다. `뉴스 가져오기` 버튼과 `POST /api/news/fetch`(최근 24시간 RSS 수집 → Claude 번역·요약·분류 → 저장). 카테고리 바의 `+ 카테고리 추가` 팝업과 `POST /api/categories`(입력 검사와 색상 자동 지정은 `lib/category.js`).
-- **미구현**: `lib/notion/`, `lib/auth.js`, `POST /api/news/fetch`와 `POST /api/categories`를 제외한 API(카테고리 수정·삭제 포함). 아래에서 이들을 설명하는 부분은 앞으로 만들 설계다. Notion `저장` 버튼도 API가 없어 아직 화면에 없다.
+- **완료**: Clerk 인증, Neon DB와 Drizzle 스키마, `/dashboard`의 카드 목록·카테고리 필터(`?category=<slug>`)·페이지 나누기(`?page=`, 9개씩). 조회·저장 함수는 `lib/db/queries.js`에 있다. `뉴스 가져오기` 버튼과 `POST /api/news/fetch`(최근 24시간 RSS 수집 → Claude 번역·요약·분류 → 저장). 카테고리 바의 `+ 카테고리 추가` 팝업과 `POST /api/categories`(입력 검사와 색상 자동 지정은 `lib/category.js`). 뉴스 카드의 `뉴스 저장` 버튼과 `POST /api/notion`(Notion API로 저장).
+- **미구현**: `lib/auth.js`, `POST /api/news/fetch`, `POST /api/categories`, `POST /api/notion`을 제외한 API(카테고리 수정·삭제 포함). 아래에서 이들을 설명하는 부분은 앞으로 만들 설계다.
 - **미번역 기사**: Claude를 붙이기 전에 수집한 기사와 처리에 실패한 기사는 `translated_summary`에 영어 원문 요약이 들어 있고 `category_id`는 null이다. 사용자 결정에 따라 다시 처리하지 않는다. 번역 여부는 `translated_title`이 null인지로 판단한다.
 - 단계를 마칠 때마다 이 항목을 갱신한다.
 
@@ -78,7 +78,7 @@ npx drizzle-kit studio     # DB 브라우저 실행
 
 1. `POST /api/news/fetch` → `lib/rss/parser.js`로 RSS 피드 2개를 병렬 수집 → `filterNewArticles()`로 저장된 기사 제외 → `lib/claude/processor.js`로 번역/요약/카테고리 분류 → Neon DB 저장
 2. `GET /api/news` → DB에서 기사 조회 (카테고리 필터, 페이지네이션)
-3. `POST /api/notion` → `lib/notion/mcp.js`로 Notion MCP 서버에 저장
+3. `POST /api/notion` → `lib/notion/client.js`로 Notion 데이터베이스에 저장
 
 ### 핵심 라이브러리 위치
 
@@ -88,7 +88,7 @@ npx drizzle-kit studio     # DB 브라우저 실행
 | DB 스키마 | `lib/db/schema.js` (`categories`, `articles` 테이블) |
 | RSS 파싱 | `lib/rss/parser.js` |
 | Claude 처리 | `lib/claude/processor.js` |
-| Notion 저장 | `lib/notion/mcp.js` |
+| Notion 저장 | `lib/notion/client.js` |
 
 ### 중복 수집 방지
 
@@ -104,15 +104,15 @@ NEXT_PUBLIC_CLERK_SIGN_IN_FALLBACK_REDIRECT_URL=/dashboard
 NEXT_PUBLIC_CLERK_SIGN_UP_FALLBACK_REDIRECT_URL=/dashboard
 DATABASE_URL=
 ANTHROPIC_API_KEY=
-NOTION_MCP_SERVER_URL=
+NOTION_API_KEY=       # Notion 연결(connection)의 API token (ntn_...)
 NOTION_DATABASE_ID=
 ADMIN_USER_IDS=       # 쓰기 API를 허용할 Clerk userId (쉼표로 여러 개). 미설정 시 관리자 전용 요청이 모두 403
 ```
 
 ### 권한 모델
 
-읽기 API(`GET /api/news`, `/api/news/count`, `/api/categories`)와 `POST /api/news/fetch`, `POST /api/categories`는 로그인만 요구 (뉴스 가져오기와 카테고리 추가는 사용자 결정에 따라 누구나 실행).
-나머지 쓰기 API(`POST /api/news/process`, `DELETE /api/news/[id]`, `PUT`·`DELETE /api/categories/[id]`, `POST /api/notion`)는
+읽기 API(`GET /api/news`, `/api/news/count`, `/api/categories`)와 `POST /api/news/fetch`, `POST /api/categories`, `POST /api/notion`은 로그인만 요구 (뉴스 가져오기, 카테고리 추가, Notion 저장은 사용자 결정에 따라 누구나 실행).
+나머지 쓰기 API(`POST /api/news/process`, `DELETE /api/news/[id]`, `PUT`·`DELETE /api/categories/[id]`)는
 `lib/auth.js`의 `requireAdmin()`으로 `ADMIN_USER_IDS`에 포함된 userId만 허용.
 
 ## 주의사항
@@ -144,7 +144,13 @@ ADMIN_USER_IDS=       # 쓰기 API를 허용할 Clerk userId (쉼표로 여러 �
 - 카테고리는 사용자가 바꾸는 데이터이므로 프롬프트나 UI에 목록을 고정하지 않는다. 카테고리를 삭제하면 기사는 미분류로 남는다 (`category_id`는 nullable, `ON DELETE SET NULL`).
 - RSS 피드는 TechCrunch AI와 The Verge AI 2개이며 `lib/rss/parser.js`의 `FEEDS`에서 관리한다.
 - TechCrunch는 `rss-parser`의 `parseURL()`과 Node 기본 User-Agent에 403을 응답한다. User-Agent를 지정한 `fetch`로 받고 `parseString()`으로 해석한다.
-- Notion 저장은 REST API가 아니라 MCP 서버(`@modelcontextprotocol/sdk`)를 거친다. `articles.notion_page_id`에 값이 있으면 저장된 기사다.
+
+### Notion 저장
+
+- 사용자 결정에 따라 MCP 서버가 아니라 Notion API(`@notionhq/client`)를 쓴다. Claude Code에 설치한 `notion` MCP 서버는 앱과 관계없다.
+- 모든 사용자의 저장은 `NOTION_DATABASE_ID`의 데이터베이스 하나로 모인다. 칼럼은 제목(title), 요약(rich_text), 출처(url, 원문 주소), 카테고리(select), 날짜(date)이며 이름이나 유형을 바꾸면 저장이 실패한다.
+- `articles.notion_page_id`에 값이 있으면 저장된 기사다. Notion에서 페이지를 지워도 이 값은 남으므로 앱에는 계속 `저장됨`으로 표시된다.
+- 같은 기사를 동시에 저장하지 않도록 `notion_saving_at`으로 2분 동안 선점한다. Notion 요청의 제한 시간과 재시도를 늘릴 때는 이 시간 안에 끝나는지 확인한다.
 
 ### 버전
 

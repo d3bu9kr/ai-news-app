@@ -1,0 +1,1 @@
+ALTER TABLE "articles" ADD COLUMN "notion_saving_at" timestamp with time zone;

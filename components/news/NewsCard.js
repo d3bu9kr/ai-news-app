@@ -1,4 +1,5 @@
 import NewsThumbnail from "@/components/news/NewsThumbnail";
+import SaveNewsButton from "@/components/news/SaveNewsButton";
 
 // 한국 시간 기준 2026-03-31 형식
 const dateFormatter = new Intl.DateTimeFormat("en-CA", {
@@ -46,7 +47,7 @@ export default function NewsCard({ article }) {
           </p>
         </div>
 
-        <div className="flex items-center justify-between pt-1">
+        <div className="flex items-start justify-between gap-2 pt-1">
           {publishedAt ? (
             <time
               dateTime={publishedAt.toISOString()}
@@ -57,14 +58,19 @@ export default function NewsCard({ article }) {
           ) : (
             <span className="text-xs text-gray-400">날짜 없음</span>
           )}
-          <a
-            href={article.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-xs text-blue-600 hover:underline"
+          <SaveNewsButton
+            articleId={article.id}
+            initialSaved={article.savedToNotion}
           >
-            원문 보기
-          </a>
+            <a
+              href={article.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs text-blue-600 hover:underline"
+            >
+              원문 보기
+            </a>
+          </SaveNewsButton>
         </div>
       </div>
     </article>

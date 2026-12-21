@@ -130,7 +130,7 @@ grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5
 │                              │
 │  요약 (최대 3줄)              │  text-sm text-gray-600
 │                              │
-│  날짜          [Notion 저장] │  하단 액션
+│  날짜          [뉴스 저장]   │  하단 액션
 └──────────────────────────────┘
 ```
 
@@ -174,15 +174,18 @@ grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5
           class="text-xs text-blue-600 hover:underline"
         >원문 보기</a>
         <button
-          class="text-xs text-gray-400 hover:text-gray-700 transition-colors"
+          class="text-xs text-gray-600 hover:text-gray-900 transition-colors
+                 disabled:text-gray-400 disabled:cursor-not-allowed"
           title="Notion에 저장"
-        >저장</button>
+        >뉴스 저장</button>
       </div>
     </div>
 
   </div>
 </article>
 ```
+
+저장 버튼: `뉴스 저장` → `저장 중...` → `저장됨` 순서로 바뀌며, 저장 중이거나 저장된 뒤에는 `disabled` 처리합니다. 실패하면 버튼 아래에 `text-xs text-red-600`으로 안내 문구를 표시합니다.
 
 ---
 
