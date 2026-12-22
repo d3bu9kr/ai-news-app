@@ -30,8 +30,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 1. 현재 브랜치 확인 → main이 아니면 경고 후 이동 여부 질문
 2. 브랜치 생성 (`$ARGUMENTS` 또는 대화로 이름 결정)
 3. 기술 스택·컨벤션 리마인드 후 개발 시작 안내
-4. "완료" 또는 "done" 입력 시 → 변경 파일 확인 + 커밋 메시지 자동 제안 + 커밋 + main 병합
+4. "완료" 또는 "done" 입력 시 → 변경 파일 확인 + 커밋 메시지 자동 제안 → 사용자 확인 후 커밋 + main 병합
 5. 작업 요약 출력
+
+- `.env.local`처럼 비밀값이 든 파일은 커밋에서 뺀다.
+- 원격 저장소 push와 작업 브랜치 삭제는 하지 않는다. 사용자가 요청할 때만 한다.
 
 ---
 
