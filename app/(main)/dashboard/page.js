@@ -5,7 +5,11 @@ import FetchNewsButton from "@/components/news/FetchNewsButton";
 import NewsGrid from "@/components/news/NewsGrid";
 import Pagination from "@/components/news/Pagination";
 import SearchForm, { KEYWORD_MAX_LENGTH } from "@/components/news/SearchForm";
-import { getArticles, getCategories } from "@/lib/db/queries";
+import {
+  getArticleCount,
+  getArticles,
+  getCategories,
+} from "@/lib/db/queries";
 
 export const metadata = {
   title: "대시보드 | AI 뉴스 수집기",
@@ -33,7 +37,10 @@ export default async function DashboardPage({ searchParams }) {
 
   const params = await searchParams;
 
-  const categories = await getCategories();
+  const [categories, totalCount] = await Promise.all([
+    getCategories(),
+    getArticleCount(),
+  ]);
   // 없는 카테고리를 지정하면 전체를 보여 준다
   const selected = categories.find(({ slug }) => slug === params.category);
   const keyword = parseKeyword(params.q);
@@ -48,7 +55,13 @@ export default async function DashboardPage({ searchParams }) {
   return (
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-gray-900">대시보드</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold text-gray-900">대시보드</h1>
+          {/* 필터와 관계없이 DB에 저장된 뉴스 전체 개수 */}
+          <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600">
+            총 {totalCount.toLocaleString("ko-KR")}개의 뉴스
+          </span>
+        </div>
         <FetchNewsButton />
       </div>
       {/* 카테고리 목록과 같은 줄의 오른쪽 끝에 검색창을 둔다 (좁으면 다음 줄로 내려간다) */}
