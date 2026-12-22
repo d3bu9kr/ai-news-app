@@ -9,8 +9,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 구현 현황
 
-- **완료**: Clerk 인증, Neon DB와 Drizzle 스키마, `/dashboard`의 카드 목록·카테고리 필터(`?category=<slug>`)·페이지 나누기(`?page=`, 9개씩). 조회·저장 함수는 `lib/db/queries.js`에 있다. `뉴스 가져오기` 버튼과 `POST /api/news/fetch`(최근 24시간 RSS 수집 → Claude 번역·요약·분류 → 저장). 카테고리 바의 `+ 카테고리 추가` 팝업과 `POST /api/categories`(입력 검사와 색상 자동 지정은 `lib/category.js`). 뉴스 카드의 `뉴스 저장` 버튼과 `POST /api/notion`(Notion API로 저장). 카테고리 바 오른쪽 끝의 키워드 검색(`?q=`, `components/news/SearchForm.js`). 번역 제목·요약과 원문 제목에서 대소문자 없이 찾고, 카테고리와 페이지 이동에서 검색어를 유지한다.
-- **미구현**: `lib/auth.js`, `POST /api/news/fetch`, `POST /api/categories`, `POST /api/notion`을 제외한 API(카테고리 수정·삭제 포함). 아래에서 이들을 설명하는 부분은 앞으로 만들 설계다.
+- **완료**: Clerk 인증, Neon DB와 Drizzle 스키마, `/dashboard`의 카드 목록·카테고리 필터(`?category=<slug>`)·페이지 나누기(`?page=`, 9개씩). 조회·저장 함수는 `lib/db/queries.js`에 있다. `뉴스 가져오기` 버튼과 `POST /api/news/fetch`(최근 24시간 RSS 수집 → Claude 번역·요약·분류 → 저장). 카테고리 바의 `+ 카테고리 추가` 팝업과 `POST /api/categories`(입력 검사와 색상 자동 지정은 `lib/category.js`). 뉴스 카드의 `뉴스 저장` 버튼과 `POST /api/notion`(Notion API로 저장). 카테고리 바 오른쪽 끝의 키워드 검색(`?q=`, `components/news/SearchForm.js`). 번역 제목·요약과 원문 제목에서 대소문자 없이 찾고, 카테고리와 페이지 이동에서 검색어를 유지한다. 뉴스 카드 오른쪽 위의 X 버튼과 `DELETE /api/news/[id]`(확인 창을 거쳐 DB에서 지운 뒤 목록을 다시 불러온다).
+- **미구현**: `lib/auth.js`, 그리고 `POST /api/news/fetch`, `POST /api/categories`, `POST /api/notion`, `DELETE /api/news/[id]`를 제외한 API(카테고리 수정·삭제 포함). 아래에서 이들을 설명하는 부분은 앞으로 만들 설계다.
 - **미번역 기사**: Claude를 붙이기 전에 수집한 기사와 처리에 실패한 기사는 `translated_summary`에 영어 원문 요약이 들어 있고 `category_id`는 null이다. 사용자 결정에 따라 다시 처리하지 않는다. 번역 여부는 `translated_title`이 null인지로 판단한다.
 - 단계를 마칠 때마다 이 항목을 갱신한다.
 
@@ -114,8 +114,8 @@ ADMIN_USER_IDS=       # 쓰기 API를 허용할 Clerk userId (쉼표로 여러 �
 
 ### 권한 모델
 
-읽기 API(`GET /api/news`, `/api/news/count`, `/api/categories`)와 `POST /api/news/fetch`, `POST /api/categories`, `POST /api/notion`은 로그인만 요구 (뉴스 가져오기, 카테고리 추가, Notion 저장은 사용자 결정에 따라 누구나 실행).
-나머지 쓰기 API(`POST /api/news/process`, `DELETE /api/news/[id]`, `PUT`·`DELETE /api/categories/[id]`)는
+읽기 API(`GET /api/news`, `/api/news/count`, `/api/categories`)와 `POST /api/news/fetch`, `POST /api/categories`, `POST /api/notion`, `DELETE /api/news/[id]`는 로그인만 요구 (뉴스 가져오기, 카테고리 추가, Notion 저장, 뉴스 삭제는 사용자 결정에 따라 누구나 실행).
+나머지 쓰기 API(`POST /api/news/process`, `PUT`·`DELETE /api/categories/[id]`)는
 `lib/auth.js`의 `requireAdmin()`으로 `ADMIN_USER_IDS`에 포함된 userId만 허용.
 
 ## 주의사항
@@ -143,6 +143,7 @@ ADMIN_USER_IDS=       # 쓰기 API를 허용할 Clerk userId (쉼표로 여러 �
 - Claude 처리는 기사마다 요청 한 번으로 하고 5개씩 병렬로 한다. 모델은 사용자가 고른 `claude-haiku-5-5`다.
 - 일부 기사만 실패하면 영어로 저장하고, API 오류로 모두 실패하면 아무것도 저장하지 않고 502를 응답한다.
 - 요약에는 RSS 내용만 쓴다. 두 사이트의 robots.txt가 AI 봇의 기사 페이지 수집을 막고 있어 페이지 본문은 가져오지 않는다.
+- 뉴스를 삭제하면 행이 지워지므로, 최근 24시간 안의 기사는 다음 `뉴스 가져오기`에서 다시 수집된다.
 - 카테고리는 DB에 있는 것 중에서 고르고, 맞는 것이 없으면 `기타`로 분류한다.
 - 카테고리는 사용자가 바꾸는 데이터이므로 프롬프트나 UI에 목록을 고정하지 않는다. 카테고리를 삭제하면 기사는 미분류로 남는다 (`category_id`는 nullable, `ON DELETE SET NULL`).
 - RSS 피드는 TechCrunch AI와 The Verge AI 2개이며 `lib/rss/parser.js`의 `FEEDS`에서 관리한다.

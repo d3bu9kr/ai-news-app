@@ -185,6 +185,8 @@ grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5
 </article>
 ```
 
+삭제 버튼: 카드 오른쪽 위에 X 아이콘 버튼(`absolute right-2 top-2 size-7 rounded-full bg-white/90 text-gray-400 shadow-sm ring-1 ring-gray-200 hover:text-gray-900`)을 둡니다. 썸네일 위에도 보이도록 흰 배경을 주고, 썸네일이 없으면 메타 줄에 `pr-7`을 줘 출처를 가리지 않게 합니다. 누르면 확인 창을 띄우고, 지우는 동안 `disabled` 처리하며, 실패하면 버튼 아래에 `text-xs text-red-600` 안내 문구를 표시합니다.
+
 저장 버튼: `뉴스 저장` → `저장 중...` → `저장됨` 순서로 바뀌며, 저장 중이거나 저장된 뒤에는 `disabled` 처리합니다. 실패하면 버튼 아래에 `text-xs text-red-600`으로 안내 문구를 표시합니다.
 
 ---

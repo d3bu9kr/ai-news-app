@@ -1,3 +1,4 @@
+import DeleteNewsButton from "@/components/news/DeleteNewsButton";
 import NewsThumbnail from "@/components/news/NewsThumbnail";
 import SaveNewsButton from "@/components/news/SaveNewsButton";
 
@@ -11,13 +12,18 @@ const dateFormatter = new Intl.DateTimeFormat("en-CA", {
 
 export default function NewsCard({ article }) {
   const { category, publishedAt } = article;
+  const title = article.translatedTitle ?? article.originalTitle;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
+      <DeleteNewsButton articleId={article.id} title={title} />
       {article.imageUrl && <NewsThumbnail imageUrl={article.imageUrl} />}
 
       <div className="flex flex-1 flex-col gap-3 p-4">
-        <div className="flex items-center justify-between gap-2">
+        {/* 썸네일이 없으면 삭제 버튼이 출처를 가리지 않게 오른쪽을 비운다 */}
+        <div
+          className={`flex items-center justify-between gap-2 ${article.imageUrl ? "" : "pr-7"}`}
+        >
           {category ? (
             <span
               className="rounded-full px-2 py-0.5 text-xs font-medium"
@@ -37,7 +43,7 @@ export default function NewsCard({ article }) {
         </div>
 
         <h2 className="line-clamp-2 text-base font-semibold leading-snug text-gray-900">
-          {article.translatedTitle ?? article.originalTitle}
+          {title}
         </h2>
 
         {/* flex-1을 p에 직접 주면 늘어난 높이만큼 잘린 줄이 보일 수 있어 감싼다 */}
