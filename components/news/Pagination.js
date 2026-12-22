@@ -40,8 +40,8 @@ function MoveButton({ href, disabled, children }) {
   );
 }
 
-// 현재 페이지는 주소(?page=번호)에 담고, 선택한 카테고리는 유지한다
-export default function Pagination({ page, totalPages, categorySlug }) {
+// 현재 페이지는 주소(?page=번호)에 담고, 선택한 카테고리와 검색어는 유지한다
+export default function Pagination({ page, totalPages, categorySlug, keyword }) {
   if (totalPages <= 1) return null;
 
   const isFirst = page === 1;
@@ -50,6 +50,7 @@ export default function Pagination({ page, totalPages, categorySlug }) {
   const getHref = (number) => {
     const params = new URLSearchParams();
     if (categorySlug) params.set("category", categorySlug);
+    if (keyword) params.set("q", keyword);
     if (number > 1) params.set("page", number);
     const query = params.toString();
     return query ? `/dashboard?${query}` : "/dashboard";

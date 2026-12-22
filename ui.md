@@ -219,6 +219,22 @@ grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5
 
 ---
 
+### 4-1. 키워드 검색창
+
+카테고리 바와 같은 줄의 오른쪽 끝에 배치합니다. 둘을 `mb-6 flex flex-wrap items-center gap-x-4 gap-y-3`로 감싸고 검색창에 `ml-auto`를 주며, 폭이 좁으면 다음 줄 오른쪽으로 내려갑니다. `검색` 버튼이나 Enter로 제출하며 검색어는 주소(`?q=`)에 담습니다.
+
+```
+form: ml-auto flex items-center gap-2
+입력: w-48 sm:w-64 px-3 py-2 text-sm rounded-lg border border-gray-200 bg-white
+      focus:outline-none focus:ring-2 focus:ring-blue-500
+검색 버튼: px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700
+```
+
+- 검색어가 있을 때만 버튼 오른쪽에 `검색어 지우기` 링크(`text-sm text-gray-400 hover:text-gray-600`)를 표시
+- 결과가 없으면 빈 상태에 `'검색어'에 대한 검색 결과가 없습니다.`를 표시
+
+---
+
 ### 5. 빈 상태 (Empty State)
 
 뉴스가 없을 때 카드 그리드 자리에 표시합니다.

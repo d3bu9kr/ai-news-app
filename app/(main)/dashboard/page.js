@@ -4,6 +4,7 @@ import CategoryFilter from "@/components/category/CategoryFilter";
 import FetchNewsButton from "@/components/news/FetchNewsButton";
 import NewsGrid from "@/components/news/NewsGrid";
 import Pagination from "@/components/news/Pagination";
+import SearchForm, { KEYWORD_MAX_LENGTH } from "@/components/news/SearchForm";
 import { getArticles, getCategories } from "@/lib/db/queries";
 
 export const metadata = {
@@ -19,6 +20,12 @@ function parsePage(value) {
   return Number.isSafeInteger(page) && page > 0 ? page : 1;
 }
 
+// 앞뒤 공백을 빼고 최대 길이로 자른다 (값이 여러 개면 첫 번째만 쓴다)
+function parseKeyword(value) {
+  const keyword = Array.isArray(value) ? value[0] : value;
+  return (keyword ?? "").trim().slice(0, KEYWORD_MAX_LENGTH);
+}
+
 export default async function DashboardPage({ searchParams }) {
   // 미들웨어와 별개로 페이지에서도 로그인 여부를 확인
   const { userId } = await auth();
@@ -29,9 +36,11 @@ export default async function DashboardPage({ searchParams }) {
   const categories = await getCategories();
   // 없는 카테고리를 지정하면 전체를 보여 준다
   const selected = categories.find(({ slug }) => slug === params.category);
+  const keyword = parseKeyword(params.q);
 
   const { items, page, totalPages } = await getArticles({
     categoryId: selected?.id,
+    keyword,
     page: parsePage(params.page),
     pageSize: PAGE_SIZE,
   });
@@ -42,7 +51,15 @@ export default async function DashboardPage({ searchParams }) {
         <h1 className="text-2xl font-bold text-gray-900">대시보드</h1>
         <FetchNewsButton />
       </div>
-      <CategoryFilter categories={categories} selectedId={selected?.id} />
+      {/* 카테고리 목록과 같은 줄의 오른쪽 끝에 검색창을 둔다 (좁으면 다음 줄로 내려간다) */}
+      <div className="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+        <CategoryFilter
+          categories={categories}
+          selectedId={selected?.id}
+          keyword={keyword}
+        />
+        <SearchForm keyword={keyword} categorySlug={selected?.slug} />
+      </div>
 
       {items.length > 0 ? (
         <NewsGrid articles={items} />
@@ -52,9 +69,11 @@ export default async function DashboardPage({ searchParams }) {
             📭
           </div>
           <p className="text-sm text-gray-500">
-            {selected
-              ? "이 카테고리에는 아직 뉴스가 없습니다."
-              : "아직 수집된 뉴스가 없습니다."}
+            {keyword
+              ? `'${keyword}'에 대한 검색 결과가 없습니다.`
+              : selected
+                ? "이 카테고리에는 아직 뉴스가 없습니다."
+                : "아직 수집된 뉴스가 없습니다."}
           </p>
         </div>
       )}
@@ -63,6 +82,7 @@ export default async function DashboardPage({ searchParams }) {
         page={page}
         totalPages={totalPages}
         categorySlug={selected?.slug}
+        keyword={keyword}
       />
     </>
   );
