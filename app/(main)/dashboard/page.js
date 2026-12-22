@@ -1,15 +1,13 @@
+import { Suspense } from "react";
 import { auth } from "@clerk/nextjs/server";
 import { redirect } from "next/navigation";
 import CategoryFilter from "@/components/category/CategoryFilter";
 import FetchNewsButton from "@/components/news/FetchNewsButton";
 import NewsGrid from "@/components/news/NewsGrid";
+import NewsGridSkeleton from "@/components/news/NewsGridSkeleton";
 import Pagination from "@/components/news/Pagination";
 import SearchForm, { KEYWORD_MAX_LENGTH } from "@/components/news/SearchForm";
-import {
-  getArticleCount,
-  getArticles,
-  getCategories,
-} from "@/lib/db/queries";
+import { getArticleCount, getArticles, getCategories } from "@/lib/db/queries";
 
 export const metadata = {
   title: "대시보드 | AI 뉴스 수집기",
@@ -45,12 +43,7 @@ export default async function DashboardPage({ searchParams }) {
   const selected = categories.find(({ slug }) => slug === params.category);
   const keyword = parseKeyword(params.q);
 
-  const { items, page, totalPages } = await getArticles({
-    categoryId: selected?.id,
-    keyword,
-    page: parsePage(params.page),
-    pageSize: PAGE_SIZE,
-  });
+  const page = parsePage(params.page);
 
   return (
     <>
@@ -74,6 +67,28 @@ export default async function DashboardPage({ searchParams }) {
         <SearchForm keyword={keyword} categorySlug={selected?.slug} />
       </div>
 
+      {/* 필터나 페이지가 바뀌면 key가 달라져 목록 자리에 스켈레톤을 다시 보여 준다 */}
+      <Suspense
+        key={`${selected?.slug ?? ""}|${keyword}|${page}`}
+        fallback={<NewsGridSkeleton count={PAGE_SIZE} />}
+      >
+        <NewsList category={selected} keyword={keyword} page={page} />
+      </Suspense>
+    </>
+  );
+}
+
+// 카드 목록, 빈 상태, 페이지 번호 (기사를 불러오는 동안은 Suspense가 스켈레톤을 보여 준다)
+async function NewsList({ category, keyword, page: requestedPage }) {
+  const { items, page, totalPages } = await getArticles({
+    categoryId: category?.id,
+    keyword,
+    page: requestedPage,
+    pageSize: PAGE_SIZE,
+  });
+
+  return (
+    <>
       {items.length > 0 ? (
         <NewsGrid articles={items} />
       ) : (
@@ -84,7 +99,7 @@ export default async function DashboardPage({ searchParams }) {
           <p className="text-sm text-gray-500">
             {keyword
               ? `'${keyword}'에 대한 검색 결과가 없습니다.`
-              : selected
+              : category
                 ? "이 카테고리에는 아직 뉴스가 없습니다."
                 : "아직 수집된 뉴스가 없습니다."}
           </p>
@@ -94,7 +109,7 @@ export default async function DashboardPage({ searchParams }) {
       <Pagination
         page={page}
         totalPages={totalPages}
-        categorySlug={selected?.slug}
+        categorySlug={category?.slug}
         keyword={keyword}
       />
     </>
