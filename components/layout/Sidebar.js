@@ -45,8 +45,8 @@ export default function Sidebar() {
         })}
       </nav>
 
-      {/* 로그아웃은 사용자 버튼의 메뉴에 있다 */}
-      <div className="border-t border-gray-200 p-4">
+      {/* 로그아웃은 사용자 버튼의 메뉴에 있다. 높이 h-16은 푸터와 같게 유지한다 */}
+      <div className="flex h-16 shrink-0 items-center border-t border-gray-200 px-4">
         <UserButton showName />
       </div>
     </aside>

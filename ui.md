@@ -71,7 +71,7 @@ bg-white border-r border-gray-200 w-64 h-screen sticky top-0
 - 메뉴 항목: `flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm`
   - 활성: `bg-blue-50 text-blue-600 font-medium`
   - 비활성: `text-gray-600 hover:bg-gray-100`
-- 하단: 사용자 프로필 (Clerk UserButton)
+- 하단: 사용자 프로필 (Clerk UserButton). 푸터와 경계선이 이어지도록 둘 다 `h-16`으로 맞춤
 
 ---
 
@@ -239,6 +239,18 @@ focus:outline-none focus:ring-2 focus:ring-blue-500
 모달 내 버튼:
 - 취소: `px-4 py-2 text-sm rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50`
 - 저장: `px-4 py-2 text-sm rounded-lg bg-blue-600 text-white hover:bg-blue-700`
+
+---
+
+### 7. 푸터
+
+메인 콘텐츠 영역 맨 아래(사이드바 오른쪽)에 배치합니다. 내용이 짧아도 화면 아래쪽에 붙습니다. 구현은 `components/layout/Footer.js`입니다.
+
+```
+flex h-16 items-center justify-center border-t border-gray-200 px-6 md:px-8 text-center text-xs text-gray-500
+```
+
+문구: `Copyright 2026 AI 뉴스 수집기. Powered by Claude.`
 
 ---
 
