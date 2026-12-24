@@ -16,12 +16,13 @@
 | 배경 (카드) | `bg-white` | `#FFFFFF` |
 | 텍스트 (제목) | `text-gray-900` | `#111827` |
 | 텍스트 (본문) | `text-gray-600` | `#4B5563` |
+| 텍스트 (카드 보조 정보) | `text-gray-500` | `#6B7280` |
 | 텍스트 (보조) | `text-gray-400` | `#9CA3AF` |
 | 주 색상 | `bg-blue-600` / `text-blue-600` | `#2563EB` |
 | 주 색상 (hover) | `hover:bg-blue-700` | `#1D4ED8` |
 | 경계선 | `border-gray-200` | `#E5E7EB` |
 
-카테고리 태그 색상은 DB `categories.color` 컬럼에 저장된 HEX 값(`#RRGGBB`)을 인라인 스타일로 적용합니다.
+카테고리 태그 색상은 DB `categories.color` 컬럼에 저장된 HEX 값(`#RRGGBB`)을 인라인 스타일로 적용합니다. 뉴스 카드에서는 밝은 색도 읽기 어렵지 않도록 글자 대신 점에만 적용합니다.
 
 ---
 
@@ -30,10 +31,13 @@
 | 용도 | 클래스 |
 |------|--------|
 | 페이지 제목 | `text-2xl font-bold text-gray-900` |
-| 카드 제목 | `text-base font-semibold text-gray-900 leading-snug` |
-| 카드 본문 | `text-sm text-gray-600 leading-relaxed` |
+| 카드 제목 | `text-lg font-bold text-gray-900 leading-snug tracking-tight` (썸네일이 없으면 `text-xl`) |
+| 카드 본문 | `text-[15px] text-gray-600 leading-relaxed` (썸네일이 없으면 `text-base`) |
 | 태그·레이블 | `text-xs font-medium` |
-| 보조 정보 (날짜·출처) | `text-xs text-gray-400` |
+| 카드 출처 | `text-xs font-semibold text-gray-700` |
+| 카드 날짜 | `text-xs text-gray-500 tabular-nums` |
+
+카드의 한글은 단어 중간에서 줄이 바뀌지 않도록 `break-keep break-words`를 함께 씁니다.
 
 폰트: Geist Sans (기본), Geist Mono (코드)
 
@@ -115,85 +119,43 @@ flex items-center gap-2 flex-wrap mb-6
 카드 목록은 그리드로 배치합니다.
 
 ```
-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5
+grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-5
 ```
 
 #### 카드 구조
 
 ```
 ┌──────────────────────────────┐
-│  [썸네일 이미지 - 선택]        │  aspect-video object-cover rounded-t-xl
+│  [썸네일 이미지 - 선택]    (X) │  aspect-5/2 object-cover
 ├──────────────────────────────┤
-│  [카테고리 태그]  [출처]       │  상단 메타
+│  ● 카테고리                   │  text-xs font-medium text-gray-700
+│  제목 (최대 3줄)              │  text-lg font-bold
+│  출처  날짜                   │  text-xs
 │                              │
-│  제목 (최대 2줄)              │  text-base font-semibold
+│  요약 (3줄, 썸네일 없으면 7줄) │  text-[15px] text-gray-600
 │                              │
-│  요약 (최대 3줄)              │  text-sm text-gray-600
-│                              │
-│  날짜          [뉴스 저장]   │  하단 액션
+│  원문 보기 ↗      [뉴스 저장]  │  하단 액션
 └──────────────────────────────┘
 ```
 
-```html
-<article
-  class="bg-white rounded-xl border border-gray-200 shadow-sm
-         hover:shadow-md transition-shadow flex flex-col overflow-hidden"
->
-  <!-- 썸네일 (있을 때만) -->
-  <img class="w-full aspect-video object-cover" />
+구현은 `components/news/NewsCard.js`를 기준으로 합니다.
 
-  <!-- 카드 본문 -->
-  <div class="p-4 flex flex-col gap-3 flex-1">
+- **카드**: `group relative flex flex-col overflow-hidden rounded-xl border border-gray-200 bg-white`, 본문은 `p-5 pb-3.5`. 평소에는 그림자를 두지 않습니다.
+- **썸네일이 없는 카드**: 빈자리가 크게 남지 않도록 제목(`text-xl`)과 요약(`text-base`, 7줄)을 키웁니다. 이미지를 불러오지 못한 경우에도 적용되도록 `group-has-[img]:`로 구분합니다.
+- **카테고리**: 색상 점(`size-2 rounded-full`)과 회색 글자로 표시합니다. 미분류는 `bg-gray-400` 점을 씁니다.
+- **원문 링크**: 제목이 링크이며 `after:absolute after:inset-0`으로 카드 전체를 누를 수 있게 합니다. `원문 보기`는 화면에만 보이는 안내이고, 저장·삭제 버튼은 `z-10`으로 링크 위에 둡니다.
+- **hover**: 테두리가 `border-gray-300`으로 진해지고 옅은 그림자가 생기며, 제목이 `text-blue-700`으로 바뀌고 화살표가 살짝 움직입니다(200ms). 카드 자체는 움직이지 않으며 `motion-reduce:`에서는 전환 효과를 끕니다.
+- **키보드 포커스**: 카드 안쪽에 `ring-2 ring-blue-600`을 표시합니다.
 
-    <!-- 메타: 카테고리 + 출처 -->
-    <div class="flex items-center justify-between">
-      <span
-        class="px-2 py-0.5 rounded-full text-xs font-medium"
-        style="background-color: {color}20; color: {color}"
-      >카테고리</span>
-      <span class="text-xs text-gray-400">출처명</span>
-    </div>
+삭제 버튼: 카드 오른쪽 위에 X 아이콘 버튼(`absolute right-2 top-2 size-7 rounded-full bg-white/90 text-gray-500 shadow-sm ring-1 ring-gray-200 hover:text-gray-900`)을 둡니다. 마우스를 쓰는 기기에서는 카드에 올리거나 포커스가 있을 때만 나타나고, 터치 기기에서는 항상 보입니다. 썸네일이 없으면 카테고리 줄에 `pr-8`을 줘 겹치지 않게 합니다. 누르면 확인 창을 띄우고, 지우는 동안 `disabled` 처리하며, 실패하면 버튼 아래에 `text-xs text-red-600` 안내 문구를 표시합니다.
 
-    <!-- 제목 -->
-    <h2 class="text-base font-semibold text-gray-900 leading-snug line-clamp-2">
-      번역된 제목
-    </h2>
-
-    <!-- 요약 -->
-    <p class="text-sm text-gray-600 leading-relaxed line-clamp-3 flex-1">
-      번역된 요약
-    </p>
-
-    <!-- 하단: 날짜 + 액션 -->
-    <div class="flex items-center justify-between pt-1">
-      <time class="text-xs text-gray-400">2026-03-31</time>
-      <div class="flex items-center gap-2">
-        <a
-          href="{sourceUrl}"
-          target="_blank"
-          class="text-xs text-blue-600 hover:underline"
-        >원문 보기</a>
-        <button
-          class="text-xs text-gray-600 hover:text-gray-900 transition-colors
-                 disabled:text-gray-400 disabled:cursor-not-allowed"
-          title="Notion에 저장"
-        >뉴스 저장</button>
-      </div>
-    </div>
-
-  </div>
-</article>
-```
-
-삭제 버튼: 카드 오른쪽 위에 X 아이콘 버튼(`absolute right-2 top-2 size-7 rounded-full bg-white/90 text-gray-400 shadow-sm ring-1 ring-gray-200 hover:text-gray-900`)을 둡니다. 썸네일 위에도 보이도록 흰 배경을 주고, 썸네일이 없으면 메타 줄에 `pr-7`을 줘 출처를 가리지 않게 합니다. 누르면 확인 창을 띄우고, 지우는 동안 `disabled` 처리하며, 실패하면 버튼 아래에 `text-xs text-red-600` 안내 문구를 표시합니다.
-
-저장 버튼: `뉴스 저장` → `저장 중...` → `저장됨` 순서로 바뀌며, 저장 중이거나 저장된 뒤에는 `disabled` 처리합니다. 실패하면 버튼 아래에 `text-xs text-red-600`으로 안내 문구를 표시합니다.
+저장 버튼: 책갈피 아이콘과 글자로 표시하고 저장되면 아이콘을 채웁니다. `뉴스 저장` → `저장 중...` → `저장됨` 순서로 바뀌며, 저장 중이거나 저장된 뒤에는 `disabled` 처리합니다. 실패하면 버튼 아래에 `text-xs text-red-600`으로 안내 문구를 표시합니다.
 
 ---
 
 #### 로딩 상태
 
-카드 목록을 불러오는 동안 같은 그리드에 스켈레톤 카드 9개(`components/news/NewsGridSkeleton.js`)를 표시합니다. 카드와 같은 테두리·패딩에 메타, 제목 2줄, 요약 3줄, 하단 줄 자리를 `bg-gray-200`/`bg-gray-100` 막대와 `animate-pulse`로 보여 줍니다. 대시보드에 처음 들어올 때와 카테고리·검색어·페이지를 바꿀 때 모두 나타나며, 화면 읽기 프로그램에는 `뉴스를 불러오는 중입니다.`를 알립니다.
+카드 목록을 불러오는 동안 같은 그리드에 스켈레톤 카드 9개(`components/news/NewsGridSkeleton.js`)를 표시합니다. 카드와 같은 테두리에 카테고리, 제목 2줄, 출처, 요약 5줄, 하단 줄 자리를 `bg-gray-200`/`bg-gray-100` 막대와 `animate-pulse`로 보여 줍니다. 대시보드에 처음 들어올 때와 카테고리·검색어·페이지를 바꿀 때 모두 나타나며, 화면 읽기 프로그램에는 `뉴스를 불러오는 중입니다.`를 알립니다.
 
 ---
 
@@ -286,7 +248,7 @@ focus:outline-none focus:ring-2 focus:ring-blue-500
 |------|----|
 | 섹션 간 | `mb-6` / `gap-6` |
 | 카드 그리드 간격 | `gap-5` |
-| 카드 내부 패딩 | `p-4` |
+| 카드 내부 패딩 | `p-5` (아래쪽은 `pb-3.5`) |
 | 카테고리 바 하단 여백 | `mb-6` |
 | 인라인 요소 간격 | `gap-2` |
 
@@ -298,5 +260,6 @@ focus:outline-none focus:ring-2 focus:ring-blue-500
 |--------|------|
 | 기본 (모바일) | 카드 1열, 사이드바 숨김 |
 | `sm:` (640px+) | 카드 2열 |
-| `md:` (768px+) | 사이드바 표시 |
-| `lg:` (1024px+) | 카드 3열 |
+| `md:` (768px+) | 사이드바 표시, 카드 1열 (사이드바만큼 폭이 줄기 때문) |
+| `lg:` (1024px+) | 카드 2열 |
+| `xl:` (1280px+) | 카드 3열 |

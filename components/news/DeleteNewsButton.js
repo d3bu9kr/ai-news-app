@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 const DEFAULT_ERROR = "삭제하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 
 // 카드 오른쪽 위에 놓이는 기사 삭제 버튼
+// 마우스를 쓰는 기기에서는 카드에 올리거나 포커스가 있을 때만 보인다 (터치 기기는 항상 표시)
 // 지운 뒤 목록을 다시 불러와 카드를 없애고 빈자리를 다음 기사로 채운다
 export default function DeleteNewsButton({ articleId, title }) {
   const router = useRouter();
@@ -47,7 +48,11 @@ export default function DeleteNewsButton({ articleId, title }) {
         disabled={busy}
         title="뉴스 삭제"
         aria-label="뉴스 삭제"
-        className="flex size-7 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-400 shadow-sm ring-1 ring-gray-200 transition-colors hover:text-gray-900 disabled:cursor-not-allowed disabled:opacity-50"
+        className={`flex size-7 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-500 shadow-sm ring-1 ring-gray-200 transition hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed ${
+          busy
+            ? "opacity-50"
+            : "pointer-fine:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
+        }`}
       >
         <svg
           aria-hidden="true"

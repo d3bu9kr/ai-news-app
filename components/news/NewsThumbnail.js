@@ -21,7 +21,7 @@ export default function NewsThumbnail({ imageUrl }) {
       src={imageUrl}
       alt=""
       onError={() => setFailed(true)}
-      className="aspect-video w-full object-cover"
+      className="aspect-5/2 w-full object-cover object-[50%_30%]"
     />
   );
 }
