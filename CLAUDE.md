@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 구현 현황
 
-- **완료**: Clerk 인증, Neon DB와 Drizzle 스키마, `/dashboard`의 카드 목록·카테고리 필터(`?category=<slug>`)·페이지 나누기(`?page=`, 9개씩). 조회·저장 함수는 `lib/db/queries.js`에 있다. `뉴스 가져오기` 버튼과 `POST /api/news/fetch`(최근 24시간 RSS 수집 → Claude 번역·요약·분류 → 저장). 카테고리 바의 `+ 카테고리 추가` 팝업과 `POST /api/categories`(입력 검사와 색상 자동 지정은 `lib/category.js`). 뉴스 카드의 `뉴스 저장` 버튼과 `POST /api/notion`(Notion API로 저장). 카테고리 바 오른쪽 끝의 키워드 검색(`?q=`, `components/news/SearchForm.js`). 번역 제목·요약과 원문 제목에서 대소문자 없이 찾고, 카테고리와 페이지 이동에서 검색어를 유지한다. 뉴스 카드 오른쪽 위의 X 버튼과 `DELETE /api/news/[id]`(확인 창을 거쳐 DB에서 지운 뒤 목록을 다시 불러온다). 카드 목록의 로딩 스켈레톤(`components/news/NewsGridSkeleton.js`). 처음 들어올 때는 `loading.js`가, 카테고리·검색어·페이지를 바꿀 때는 이 값을 `key`로 둔 `Suspense`가 보여 준다. 대시보드 레이아웃 맨 아래의 푸터(`components/layout/Footer.js`).
+- **완료**: Clerk 인증, Neon DB와 Drizzle 스키마, `/dashboard`의 카드 목록·카테고리 필터(`?category=<slug>`)·페이지 나누기(`?page=`, 9개씩). 조회·저장 함수는 `lib/db/queries.js`에 있다. `뉴스 가져오기` 버튼과 `POST /api/news/fetch`(최근 24시간 RSS 수집 → Claude 번역·요약·분류 → 저장). 카테고리 바의 `+ 카테고리 추가` 팝업과 `POST /api/categories`(입력 검사와 색상 자동 지정은 `lib/category.js`). 뉴스 카드의 `뉴스 저장` 버튼과 `POST /api/notion`(Notion API로 저장). 카테고리 바 오른쪽 끝의 키워드 검색(`?q=`, `components/news/SearchForm.js`). 번역 제목·요약과 원문 제목에서 대소문자 없이 찾고, 카테고리와 페이지 이동에서 검색어를 유지한다. 뉴스 카드 오른쪽 위의 X 버튼과 `DELETE /api/news/[id]`(확인 창을 거쳐 DB에서 지운 뒤 목록을 다시 불러온다). 카드 목록의 로딩 스켈레톤(`components/news/NewsGridSkeleton.js`). 처음 들어올 때는 `loading.js`가, 카테고리·검색어·페이지를 바꿀 때는 이 값을 `key`로 둔 `Suspense`가 보여 준다. 대시보드 레이아웃 맨 아래의 푸터(`components/layout/Footer.js`). 다크 모드: 헤더(대시보드)와 `/` 화면 오른쪽 위의 토글 버튼(`components/layout/ThemeToggle.js`)으로 전환한다.
 - **미구현**: `lib/auth.js`, 그리고 `POST /api/news/fetch`, `POST /api/categories`, `POST /api/notion`, `DELETE /api/news/[id]`를 제외한 API(카테고리 수정·삭제 포함). 아래에서 이들을 설명하는 부분은 앞으로 만들 설계다.
 - **미번역 기사**: Claude를 붙이기 전에 수집한 기사와 처리에 실패한 기사는 `translated_summary`에 영어 원문 요약이 들어 있고 `category_id`는 null이다. 사용자 결정에 따라 다시 처리하지 않는다. 번역 여부는 `translated_title`이 null인지로 판단한다.
 - 단계를 마칠 때마다 이 항목을 갱신한다.
@@ -56,7 +56,7 @@ node scripts/seedSample.js    # 기본 카테고리 7개와 예제 기사 5건 �
 
 - JavaScript만 사용 (TypeScript 사용 안 함)
 - 카멜 케이스, 2칸 들여쓰기, 한글 주석
-- Tailwind CSS, 라이트 모드만 지원
+- Tailwind CSS. 라이트·다크 모드를 지원하며, 색상 클래스를 쓸 때 `dark:` 변형도 함께 적는다 (색상 대응은 `ui.md`)
 - `src/` 디렉토리 없음, `@/*`는 프로젝트 루트
 
 ### DB 마이그레이션 (Drizzle)
@@ -148,6 +148,13 @@ ADMIN_USER_IDS=       # 쓰기 API를 허용할 Clerk userId (쉼표로 여러 �
 - 카테고리는 사용자가 바꾸는 데이터이므로 프롬프트나 UI에 목록을 고정하지 않는다. 카테고리를 삭제하면 기사는 미분류로 남는다 (`category_id`는 nullable, `ON DELETE SET NULL`).
 - RSS 피드는 TechCrunch AI와 The Verge AI 2개이며 `lib/rss/parser.js`의 `FEEDS`에서 관리한다.
 - TechCrunch는 `rss-parser`의 `parseURL()`과 Node 기본 User-Agent에 403을 응답한다. User-Agent를 지정한 `fetch`로 받고 `parseString()`으로 해석한다.
+
+### 다크 모드
+
+- `app/globals.css`의 `@custom-variant dark`로 `<html>`의 `dark` 클래스가 있을 때 `dark:` 변형이 적용된다. 운영체제 설정(`prefers-color-scheme`)은 처음 방문해 선택이 없을 때만 따른다.
+- 선택은 `localStorage`의 `theme` 키(`dark`/`light`)에 저장한다. `app/layout.js`의 `<head>`에서 `lib/theme.js`의 스크립트가 화면을 그리기 전에 클래스를 붙여 깜박임을 막는다. 그래서 `<html>`에 `suppressHydrationWarning`이 있다.
+- 토글 버튼은 상태 없이 `dark:` 클래스로 아이콘과 문구를 고른다. 서버와 첫 화면이 어긋나지 않도록 테마를 React 상태로 옮기지 않는다.
+- Clerk 컴포넌트 색은 `ClerkProvider`의 `appearance.variables`에 `globals.css`의 `--clerk-*` 변수를 넘겨 맞춘다.
 
 ### Notion 저장
 

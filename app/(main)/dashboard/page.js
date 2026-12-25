@@ -49,9 +49,9 @@ export default async function DashboardPage({ searchParams }) {
     <>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold text-gray-900">대시보드</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">대시보드</h1>
           {/* 필터와 관계없이 DB에 저장된 뉴스 전체 개수 */}
-          <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600">
+          <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-medium text-blue-600 dark:bg-blue-500/15 dark:text-blue-400">
             총 {totalCount.toLocaleString("ko-KR")}개의 뉴스
           </span>
         </div>
@@ -93,10 +93,10 @@ async function NewsList({ category, keyword, page: requestedPage }) {
         <NewsGrid articles={items} />
       ) : (
         <div className="flex flex-col items-center justify-center py-20 text-center">
-          <div aria-hidden="true" className="mb-4 text-5xl text-gray-300">
+          <div aria-hidden="true" className="mb-4 text-5xl text-gray-300 dark:text-gray-600">
             📭
           </div>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {keyword
               ? `'${keyword}'에 대한 검색 결과가 없습니다.`
               : category

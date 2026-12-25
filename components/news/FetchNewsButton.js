@@ -47,7 +47,7 @@ export default function FetchNewsButton() {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <p role="status" className="text-sm text-gray-600">
+      <p role="status" className="text-sm text-gray-600 dark:text-gray-300">
         {message}
       </p>
       <button

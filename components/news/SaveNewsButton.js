@@ -50,7 +50,7 @@ export default function SaveNewsButton({ articleId, initialSaved }) {
         onClick={saveNews}
         disabled={saved || saving}
         title={saved ? "Notion에 저장된 뉴스" : "Notion에 저장"}
-        className="-mr-2 flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:bg-transparent disabled:text-gray-500"
+        className="-mr-2 flex shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-100 hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-default disabled:bg-transparent disabled:text-gray-500 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-gray-100 dark:disabled:bg-transparent dark:disabled:text-gray-400"
       >
         <svg
           aria-hidden="true"
@@ -65,7 +65,7 @@ export default function SaveNewsButton({ articleId, initialSaved }) {
         </svg>
         {getLabel(saved, saving)}
       </button>
-      <p role="status" className="text-right text-xs text-red-600 empty:hidden">
+      <p role="status" className="text-right text-xs text-red-600 empty:hidden dark:text-red-400">
         {error}
       </p>
     </div>

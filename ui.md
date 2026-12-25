@@ -22,6 +22,28 @@
 | 주 색상 (hover) | `hover:bg-blue-700` | `#1D4ED8` |
 | 경계선 | `border-gray-200` | `#E5E7EB` |
 
+### 다크 모드
+
+헤더 오른쪽 위의 토글 버튼으로 전환하며, 모든 색상 클래스에 `dark:` 변형을 함께 적습니다.
+
+| 라이트 | 다크 |
+|--------|------|
+| 페이지 배경 `bg-gray-50` | `#030712` (gray-950, `globals.css` 변수) |
+| 카드·사이드바·헤더 `bg-white` | `dark:bg-gray-900` |
+| 입력란 `bg-white` | `dark:bg-gray-800` 또는 `dark:bg-gray-900` |
+| `text-gray-900` | `dark:text-gray-100` |
+| `text-gray-600` / `text-gray-700` | `dark:text-gray-300` |
+| `text-gray-500` | `dark:text-gray-400` |
+| `text-gray-400` | `dark:text-gray-500` |
+| `border-gray-200` | `dark:border-gray-800` (입력란은 `dark:border-gray-700`) |
+| `hover:bg-gray-50` / `hover:bg-gray-100` | `dark:hover:bg-gray-800` |
+| `bg-blue-50 text-blue-600` | `dark:bg-blue-500/15 dark:text-blue-400` |
+| `text-blue-600` (링크) | `dark:text-blue-400` |
+| `text-red-600` | `dark:text-red-400` |
+| 스켈레톤 `bg-gray-200` / `bg-gray-100` | `dark:bg-gray-800` / `dark:bg-gray-800/60` |
+
+주 색상 버튼(`bg-blue-600`)은 두 모드에서 같습니다. 선택된 카테고리 탭은 `dark:ring-offset-gray-950`으로 ring 간격을 배경색에 맞춥니다.
+
 카테고리 태그 색상은 DB `categories.color` 컬럼에 저장된 HEX 값(`#RRGGBB`)을 인라인 스타일로 적용합니다. 뉴스 카드에서는 밝은 색도 읽기 어렵지 않도록 글자 대신 점에만 적용합니다.
 
 ---
@@ -72,6 +94,16 @@ bg-white border-r border-gray-200 w-64 h-screen sticky top-0
   - 활성: `bg-blue-50 text-blue-600 font-medium`
   - 비활성: `text-gray-600 hover:bg-gray-100`
 - 하단: 사용자 프로필 (Clerk UserButton). 푸터와 경계선이 이어지도록 둘 다 `h-16`으로 맞춤
+
+---
+
+### 1-1. 헤더
+
+메인 콘텐츠 맨 위(사이드바 오른쪽)에 둡니다. `h-16 border-b border-gray-200 bg-white`.
+
+- 오른쪽 위: 테마 토글 버튼(`components/layout/ThemeToggle.js`, `size-9 rounded-lg text-gray-500 hover:bg-gray-100`). 라이트 모드에서는 달, 다크 모드에서는 해 아이콘을 표시합니다.
+- 모바일에서만 왼쪽에 앱 이름, 오른쪽에 사용자 버튼과 로그아웃 버튼을 함께 표시합니다.
+- 로그인 전 화면(`/`)에는 헤더가 없어 토글 버튼을 `fixed right-4 top-4`에 둡니다.
 
 ---
 
