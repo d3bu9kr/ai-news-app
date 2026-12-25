@@ -13,9 +13,9 @@ const defaultError =
   "카테고리를 추가하지 못했습니다. 잠시 후 다시 시도해 주세요.";
 const emptyForm = { name: "", slug: "", color: "" };
 
-const labelClass = "mb-1 block text-sm font-medium text-gray-900";
+const labelClass = "mb-1 block text-sm font-medium text-gray-900 dark:text-gray-100";
 const inputClass =
-  "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500";
+  "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100 dark:placeholder:text-gray-500";
 
 export default function AddCategoryButton({ usedColors }) {
   const router = useRouter();
@@ -72,7 +72,7 @@ export default function AddCategoryButton({ usedColors }) {
       <button
         type="button"
         onClick={open}
-        className="flex cursor-pointer items-center gap-1 rounded-full border border-dashed border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-400 transition-colors hover:border-blue-400 hover:text-blue-600"
+        className="flex cursor-pointer items-center gap-1 rounded-full border border-dashed border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-400 transition-colors hover:border-blue-400 hover:text-blue-600 dark:border-gray-600 dark:text-gray-500 dark:hover:border-blue-400 dark:hover:text-blue-400"
       >
         <span aria-hidden="true">+</span>
         카테고리 추가
@@ -83,11 +83,11 @@ export default function AddCategoryButton({ usedColors }) {
         aria-labelledby="add-category-title"
         // 저장하는 동안에는 Esc로 닫지 않는다
         onCancel={(event) => saving && event.preventDefault()}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40"
+        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-white p-6 shadow-xl backdrop:bg-black/40 dark:bg-gray-900 dark:ring-1 dark:ring-gray-800 dark:backdrop:bg-black/60"
       >
         <h2
           id="add-category-title"
-          className="mb-4 text-base font-semibold text-gray-900"
+          className="mb-4 text-base font-semibold text-gray-900 dark:text-gray-100"
         >
           카테고리 추가
         </h2>
@@ -126,7 +126,7 @@ export default function AddCategoryButton({ usedColors }) {
               aria-describedby="category-slug-hint"
               className={inputClass}
             />
-            <p id="category-slug-hint" className="mt-1 text-xs text-gray-400">
+            <p id="category-slug-hint" className="mt-1 text-xs text-gray-400 dark:text-gray-500">
               주소에 쓰는 이름입니다. 영문 소문자, 숫자, 하이픈(-)만 쓸 수
               있습니다.
             </p>
@@ -137,17 +137,17 @@ export default function AddCategoryButton({ usedColors }) {
             <div className="flex items-center gap-2">
               <span
                 aria-hidden="true"
-                className="size-5 rounded border border-gray-200"
+                className="size-5 rounded border border-gray-200 dark:border-gray-700"
                 style={{ backgroundColor: form.color }}
               />
-              <span className="font-mono text-sm text-gray-600">
+              <span className="font-mono text-sm text-gray-600 dark:text-gray-300">
                 {form.color}
               </span>
-              <span className="text-xs text-gray-400">자동 지정</span>
+              <span className="text-xs text-gray-400 dark:text-gray-500">자동 지정</span>
             </div>
           </div>
 
-          <p role="alert" className="text-sm text-red-600 empty:hidden">
+          <p role="alert" className="text-sm text-red-600 empty:hidden dark:text-red-400">
             {error}
           </p>
 
@@ -156,7 +156,7 @@ export default function AddCategoryButton({ usedColors }) {
               type="button"
               onClick={close}
               disabled={saving}
-              className="cursor-pointer rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="cursor-pointer rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
             >
               취소
             </button>

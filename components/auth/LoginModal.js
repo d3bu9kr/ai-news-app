@@ -20,7 +20,7 @@ export default function LoginModal() {
       type="button"
       disabled={!loaded}
       onClick={() => openSignIn(signInOptions)}
-      className="cursor-pointer rounded-lg bg-gray-900 px-6 py-3 font-medium text-white transition-colors hover:bg-gray-700 disabled:cursor-wait disabled:opacity-50"
+      className="cursor-pointer rounded-lg bg-gray-900 px-6 py-3 font-medium text-white transition-colors hover:bg-gray-700 disabled:cursor-wait dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-gray-300 disabled:opacity-50"
     >
       로그인
     </button>

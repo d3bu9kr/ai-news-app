@@ -1,9 +1,32 @@
 @import "tailwindcss";
 
+/* 운영체제 설정 대신 <html>의 dark 클래스로 다크 모드를 켠다 */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   /* Tailwind gray-50 */
   --background: #f9fafb;
   --foreground: #171717;
+  /* Clerk 컴포넌트 색상 (app/layout.js의 appearance에서 쓴다) */
+  --clerk-background: #ffffff;
+  --clerk-foreground: #111827;
+  --clerk-muted-foreground: #6b7280;
+  --clerk-neutral: #000000;
+  --clerk-input: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  /* Tailwind gray-950, gray-100 */
+  --background: #030712;
+  --foreground: #f3f4f6;
+  /* Tailwind gray-900, gray-100, gray-400, gray-800 */
+  --clerk-background: #111827;
+  --clerk-foreground: #f3f4f6;
+  --clerk-muted-foreground: #9ca3af;
+  --clerk-neutral: #ffffff;
+  --clerk-input: #1f2937;
+  color-scheme: dark;
 }
 
 @theme inline {

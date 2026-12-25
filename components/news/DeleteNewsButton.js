@@ -48,7 +48,7 @@ export default function DeleteNewsButton({ articleId, title }) {
         disabled={busy}
         title="뉴스 삭제"
         aria-label="뉴스 삭제"
-        className={`flex size-7 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-500 shadow-sm ring-1 ring-gray-200 transition hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed ${
+        className={`flex size-7 cursor-pointer items-center justify-center rounded-full bg-white/90 text-gray-500 shadow-sm ring-1 ring-gray-200 transition hover:text-gray-900 dark:bg-gray-800/90 dark:text-gray-400 dark:ring-gray-700 dark:hover:text-gray-100 focus-visible:outline-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed ${
           busy
             ? "opacity-50"
             : "pointer-fine:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
@@ -68,7 +68,7 @@ export default function DeleteNewsButton({ articleId, title }) {
       </button>
       <p
         role="status"
-        className="max-w-48 rounded-md bg-white px-2 py-1 text-right text-xs text-red-600 shadow-sm ring-1 ring-gray-200 empty:hidden"
+        className="max-w-48 rounded-md bg-white px-2 py-1 text-right text-xs text-red-600 shadow-sm ring-1 ring-gray-200 empty:hidden dark:bg-gray-800 dark:text-red-400 dark:ring-gray-700"
       >
         {error}
       </p>

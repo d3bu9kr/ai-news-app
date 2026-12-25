@@ -29,7 +29,7 @@ export default function SearchForm({ keyword, categorySlug }) {
         maxLength={KEYWORD_MAX_LENGTH}
         placeholder="제목이나 요약에서 검색"
         aria-label="검색어"
-        className="w-48 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-64"
+        className="w-48 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-64 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100 dark:placeholder:text-gray-500"
       />
       <button
         type="submit"
@@ -40,7 +40,7 @@ export default function SearchForm({ keyword, categorySlug }) {
       {keyword && (
         <Link
           href={clearHref}
-          className="shrink-0 text-sm text-gray-400 hover:text-gray-600"
+          className="shrink-0 text-sm text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-300"
         >
           검색어 지우기
         </Link>

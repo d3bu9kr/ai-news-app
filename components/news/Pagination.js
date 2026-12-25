@@ -5,9 +5,9 @@ const SIBLING_COUNT = 2;
 
 const itemClass =
   "flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-sm transition-colors";
-const linkClass = `${itemClass} border-gray-200 bg-white text-gray-600 hover:bg-gray-50`;
+const linkClass = `${itemClass} border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300 dark:hover:bg-gray-800`;
 const currentClass = `${itemClass} border-blue-600 bg-blue-600 font-medium text-white`;
-const disabledClass = `${itemClass} cursor-not-allowed border-gray-200 bg-white text-gray-400 opacity-50`;
+const disabledClass = `${itemClass} cursor-not-allowed border-gray-200 bg-white text-gray-400 opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-500`;
 
 // 첫 페이지, 현재 페이지 주변, 마지막 페이지의 번호를 만든다
 // 번호가 이어지지 않는 자리는 null로 표시한다
@@ -73,7 +73,7 @@ export default function Pagination({ page, totalPages, categorySlug, keyword }) 
           <span
             key={`gap-${index}`}
             aria-hidden="true"
-            className="text-sm text-gray-400"
+            className="text-sm text-gray-400 dark:text-gray-500"
           >
             ...
           </span>

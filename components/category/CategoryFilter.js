@@ -3,7 +3,8 @@ import AddCategoryButton from "@/components/category/AddCategoryButton";
 
 const tabClass =
   "rounded-full px-4 py-1.5 text-sm font-medium transition-colors";
-const selectedClass = "ring-2 ring-offset-1";
+// 다크 모드에서는 ring 사이의 간격을 페이지 배경색으로 칠한다
+const selectedClass = "ring-2 ring-offset-1 dark:ring-offset-gray-950";
 
 // 카테고리 탭의 주소 (검색어는 유지한다)
 function getHref(slug, keyword) {
@@ -24,7 +25,7 @@ export default function CategoryFilter({ categories, selectedId, keyword }) {
       <Link
         href={getHref(null, keyword)}
         aria-current={selectedId ? undefined : "page"}
-        className={`${tabClass} bg-gray-100 text-gray-700 hover:bg-gray-200 ${
+        className={`${tabClass} bg-gray-100 text-gray-700 hover:bg-gray-200 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700 ${
           selectedId ? "" : `${selectedClass} ring-gray-400`
         }`}
       >
